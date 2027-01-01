@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tidebound — Scatter Arcade</title>
+  <meta name="description" content="Tidebound, a pirate-anime scatter game lobby. Visual demo only.">
+  <meta name="theme-color" content="#0A1324">
+  <link rel="icon" type="image/webp" href="tidebound-assets/symbols/skull.webp">
+  <link rel="preload" as="image" type="image/webp" href="tidebound-assets/featured/bounty.webp" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <script src="lobby.js" defer></script>
+</head>
+<body>
+
+  <!-- Icon sprite. Every interface icon is referenced from here with <use>. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.6 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.4-4.4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M8 5.3v13.4a1 1 0 0 0 1.5.9l11-6.7a1 1 0 0 0 0-1.8l-11-6.7A1 1 0 0 0 8 5.3Z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path class="solid" d="M12.6 2c.4 2.9 1.9 4.9 3.9 6.7 2 1.8 3.3 3.7 3.3 6.2a7.8 7.8 0 0 1-15.6 0c0-2 .8-3.7 2-5 .2 1.4 1 2.4 2.2 2.7-.9-4 .8-7.9 4.2-10.6Z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path class="solid" d="m9.5 3 2.1 5.9 5.9 2.1-5.9 2.1L9.5 19l-2.1-5.9L1.5 11l5.9-2.1L9.5 3Z"/><path class="solid" d="m18.5 13.5 1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1 1.1-2.9Z"/><path class="solid" d="m18.3 2.5.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/></symbol>
+    <symbol id="i-peso" viewBox="0 0 24 24"><path d="M7.5 21V3.5H13a5 5 0 0 1 0 10H7.5M4 6.8h15.5M4 10.2h15.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 11A8.6 8.6 0 0 0 5 7.3L3.5 9M3.5 4v5h5"/><path d="M3.5 13A8.6 8.6 0 0 0 19 16.7l1.5-1.7M20.5 20v-5h-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5.5L20 8"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.5 9.5 12 4l8.5 5.5ZM5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 20h17"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path class="solid" d="m12 2.5 2.9 6.3 6.8.8-5 4.7 1.3 6.8L12 17.7l-6 3.4 1.3-6.8-5-4.7 6.8-.8L12 2.5Z"/></symbol>
+  </svg>
+
+  <header class="site-header" id="site-header">
+    <div class="shell site-header__bar">
+      <img class="brand" src="tidebound-assets/brand.webp" width="1220" height="262" alt="Tidebound">
+
+      <nav class="tabs" aria-label="Main">
+        <button class="tab" type="button" data-view="lobby" aria-current="page">
+          <img class="tab__icon" src="tidebound-assets/symbols/dial.webp" width="339" height="389" alt=""><span>Home</span>
+        </button>
+        <button class="tab" type="button" data-view="promotion">
+          <img class="tab__icon" src="tidebound-assets/symbols/bottle.webp" width="351" height="418" alt=""><span>Promotion</span>
+        </button>
+        <button class="tab tab--earn" type="button" data-view="earn">
+          <span class="tab__portrait"><img src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt=""></span><span>Earn</span>
+        </button>
+        <button class="tab" type="button" data-view="deposit">
+          <img class="tab__icon" src="tidebound-assets/symbols/coin.webp" width="391" height="405" alt=""><span>Deposit</span>
+        </button>
+        <button class="tab" type="button" data-view="member">
+          <img class="tab__icon" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt=""><span>Member</span>
+        </button>
+      </nav>
+
+      <form class="search" id="search" role="search" autocomplete="off">
+        <label class="sr-only" for="search-input">Search games</label>
+        <svg class="icon search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="search__input" id="search-input" type="search" placeholder="Search games" enterkeyhint="search" spellcheck="false">
+        <button class="search__clear" id="search-clear" type="button" aria-label="Clear search" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+
+      <div class="wallet" role="group" aria-label="Demo balance">
+        <p class="wallet__amount"><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg><span class="sr-only">Pesos</span> 0.00</p>
+        <button class="wallet__btn" id="wallet-refresh" type="button" aria-label="Refresh balance">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+        </button>
+        <button class="wallet__btn" type="button" data-go="deposit" aria-label="Add balance">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+
+      <button class="btn btn--gold login-btn" id="account-open" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="login-btn__label" id="account-label">Log in</span>
+      </button>
+
+      <button class="btn btn--gold mail-btn" id="mail-open" type="button" data-go="inbox" aria-label="Messages, 1 unread">
+        <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span class="mail-btn__dot" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell lobby" id="lobby">
+    <h1 class="sr-only">Tidebound — Scatter Arcade</h1>
+
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured games">
+      <div class="hero__track" id="hero-track">
+        <article class="slide" aria-roledescription="slide" aria-label="Captain’s Bounty">
+          <img class="slide__scene" src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt="" fetchpriority="high" draggable="false">
+          <div class="slide__content">
+            <p class="slide__tag">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Featured game<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+            </p>
+            <p class="slide__series">One Piece</p>
+            <img class="slide__title" src="tidebound-assets/featured/bounty-title.webp" width="1226" height="514" alt="Captain’s Bounty" draggable="false">
+            <button class="btn btn--gold slide__cta" type="button" data-preview="captains-bounty" aria-label="Preview game: Captain’s Bounty">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Preview game
+            </button>
+          </div>
+        </article>
+
+        <article class="slide" aria-roledescription="slide" aria-label="Golden Compass" inert>
+          <img class="slide__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="" fetchpriority="low" draggable="false">
+          <div class="slide__content">
+            <p class="slide__tag">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Featured game<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+            </p>
+            <p class="slide__series">One Piece</p>
+            <img class="slide__title" src="tidebound-assets/featured/compass-title.webp" width="1197" height="434" alt="Golden Compass" draggable="false">
+            <button class="btn btn--gold slide__cta" type="button" data-preview="golden-compass" aria-label="Preview game: Golden Compass">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Preview game
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="hero__dots">
+        <button class="dot" type="button" data-slide="0" aria-label="Show Captain’s Bounty" aria-current="true"></button>
+        <button class="dot" type="button" data-slide="1" aria-label="Show Golden Compass"></button>
+      </div>
+      <div class="hero__arrows">
+        <button class="arrow" id="hero-prev" type="button" aria-label="Previous featured game">
+          <svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg>
+        </button>
+        <button class="arrow" id="hero-next" type="button" aria-label="Next featured game">
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="library-title">
+      <div class="toolbar">
+        <div class="toolbar__heading">
+          <img class="toolbar__swords" src="tidebound-assets/symbols/blades.webp" width="419" height="393" alt="">
+          <h2 class="toolbar__title" id="library-title" tabindex="-1">Scatter games</h2>
+        </div>
+        <div class="toolbar__tools">
+          <div class="filters" id="filters" role="group" aria-label="Filter games">
+            <button class="pill" type="button" data-filter="all" aria-pressed="true"><span>All<span class="pill__extra"> games</span></span></button>
+            <button class="pill pill--hot" type="button" data-filter="hot" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg>Hot
+            </button>
+            <button class="pill pill--new" type="button" data-filter="new" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>New
+            </button>
+          </div>
+          <button class="pill search-toggle" id="search-toggle" type="button" aria-label="Search games" aria-expanded="false" aria-controls="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <ul class="grid" id="grid" role="list"></ul>
+
+      <div class="empty" id="empty" hidden>
+        <img class="empty__art" id="empty-art" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt="">
+        <h3 class="empty__title" id="empty-title"></h3>
+        <p class="empty__text" id="empty-text"></p>
+        <button class="btn btn--gold" id="empty-action" type="button"></button>
+      </div>
+
+    </section>
+
+    <section class="page" id="page-promotion" aria-labelledby="promotion-title" hidden>
+      <h2 class="page__title" id="promotion-title">Promotion</h2>
+      <div class="promos">
+        <article class="promo">
+          <img class="promo__scene" src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt="">
+          <div class="promo__body">
+            <h3 class="promo__title">Captain’s Bounty</h3>
+            <p class="promo__note">Featured game</p>
+            <button class="btn btn--gold promo__cta" type="button" data-preview="captains-bounty" aria-label="Preview game: Captain’s Bounty">Preview game</button>
+          </div>
+        </article>
+        <article class="promo">
+          <img class="promo__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="">
+          <div class="promo__body">
+            <h3 class="promo__title">Golden Compass</h3>
+            <p class="promo__note">Featured game</p>
+            <button class="btn btn--gold promo__cta" type="button" data-preview="golden-compass" aria-label="Preview game: Golden Compass">Preview game</button>
+          </div>
+        </article>
+        <article class="promo promo--hot">
+          <div class="promo__posters"><img src="tidebound-assets/posters/blazing-raid.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/sun-vault.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/storm-beard.webp" width="312" height="416" alt="" loading="lazy"></div>
+          <div class="promo__body">
+            <h3 class="promo__title">Hot right now</h3>
+            <p class="promo__note">3 games</p>
+            <button class="btn btn--gold promo__cta" type="button" data-show="hot">See hot games</button>
+          </div>
+        </article>
+        <article class="promo promo--new">
+          <div class="promo__posters"><img src="tidebound-assets/posters/skull-fortune.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/pink-powder.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/shark-bay.webp" width="312" height="416" alt="" loading="lazy"></div>
+          <div class="promo__body">
+            <h3 class="promo__title">New arrivals</h3>
+            <p class="promo__note">3 games</p>
+            <button class="btn btn--gold promo__cta" type="button" data-show="new">See new games</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page page--narrow" id="page-earn" aria-labelledby="earn-title" hidden>
+      <h2 class="page__title" id="earn-title">Earn</h2>
+      <ul class="rows" role="list">
+        <li class="row">
+          <img class="row__art" src="tidebound-assets/symbols/dial.webp" width="339" height="389" alt="">
+          <div class="row__text"><h3 class="row__title">Daily check-in</h3><p class="row__note">Once per visit</p></div>
+          <button class="btn btn--gold row__action" id="check-in" type="button">Check in</button>
+        </li>
+        <li class="row">
+          <img class="row__art" src="tidebound-assets/symbols/chest.webp" width="443" height="395" alt="">
+          <div class="row__text"><h3 class="row__title">Preview 3 games</h3><p class="row__note"><span id="task-previews">0</span> of 3 opened</p></div>
+          <progress class="meter" id="meter-previews" max="3" value="0" aria-label="Games previewed"></progress>
+        </li>
+        <li class="row">
+          <img class="row__art" src="tidebound-assets/symbols/pearl.webp" width="415" height="409" alt="">
+          <div class="row__text"><h3 class="row__title">Save 3 favorites</h3><p class="row__note"><span id="task-favorites">0</span> of 3 saved</p></div>
+          <progress class="meter" id="meter-favorites" max="3" value="0" aria-label="Favorites saved"></progress>
+        </li>
+      </ul>
+      <p class="page__note">Sample tasks only. No rewards are paid.</p>
+    </section>
+
+    <section class="page page--narrow" id="page-deposit" aria-labelledby="deposit-title" hidden>
+      <h2 class="page__title" id="deposit-title">Deposit</h2>
+      <div class="panel">
+        <fieldset class="choices choices--methods">
+          <legend>Method</legend>
+          <label class="choice choice--method"><input class="sr-only" type="radio" name="method" value="phone" checked><span><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>E-wallet</span></label>
+          <label class="choice choice--method"><input class="sr-only" type="radio" name="method" value="bank"><span><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg>Bank</span></label>
+          <label class="choice choice--method"><input class="sr-only" type="radio" name="method" value="card"><span><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Card</span></label>
+        </fieldset>
+        <fieldset class="choices">
+          <legend>Amount</legend>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="100" checked><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>100</span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="300"><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>300</span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="500"><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>500</span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="1000"><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>1,000</span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="3000"><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>3,000</span></label>
+          <label class="choice"><input class="sr-only" type="radio" name="amount" value="5000"><span><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg>5,000</span></label>
+        </fieldset>
+        <button class="btn btn--gold btn--wide" id="deposit-submit" type="button" disabled aria-describedby="deposit-note">Deposit</button>
+      </div>
+      <p class="page__note" id="deposit-note">Visual preview only. Deposits are disabled.</p>
+    </section>
+
+    <section class="page page--narrow" id="page-member" aria-labelledby="member-title" hidden>
+      <h2 class="page__title" id="member-title">Member</h2>
+      <div class="panel profile">
+        <span class="profile__avatar"><img class="" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt=""></span>
+        <div class="profile__text">
+          <p class="profile__name" id="member-name">Guest</p>
+          <p class="profile__balance"><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg><span class="sr-only">Pesos</span> 0.00</p>
+        </div>
+        <button class="btn btn--gold row__action" id="member-login" type="button">Log in</button>
+      </div>
+      <ul class="rows" role="list">
+        <li><button class="row row--link" type="button" data-go="favorites"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="row__title">Favorites</span><span class="row__count" id="count-favorites">0</span><svg class="icon row__chevron" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button class="row row--link" type="button" data-go="recent"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span class="row__title">Recent</span><span class="row__count" id="count-recent">0</span><svg class="icon row__chevron" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+        <li><button class="row row--link" type="button" data-go="inbox"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span class="row__title">Messages</span><span class="row__count" id="count-inbox">1</span><svg class="icon row__chevron" aria-hidden="true"><use href="#i-next"/></svg></button></li>
+      </ul>
+    </section>
+
+    <section class="page page--narrow" id="page-inbox" aria-labelledby="inbox-title" hidden>
+      <h2 class="page__title" id="inbox-title">Messages</h2>
+      <ul class="rows" role="list">
+        <li class="row">
+          <img class="row__art" src="tidebound-assets/symbols/bottle.webp" width="351" height="418" alt="">
+          <div class="row__text"><h3 class="row__title">Welcome aboard</h3><p class="row__note">Tap any cover to open its preview. This is a visual demo.</p></div>
+          
+        </li>
+      </ul>
+    </section>
+
+    <p class="sr-only" id="status" role="status"></p>
+  </main>
+
+  <footer class="shell site-footer">Tidebound · Visual demo only</footer>
+
+  <!-- One card per game, cloned and filled by lobby.js -->
+  <template id="card-template">
+    <li class="card">
+      <div class="card__lift">
+        <button class="card__open" type="button" aria-haspopup="dialog">
+          <span class="cover"></span>
+          <span class="ribbon" hidden></span>
+          <span class="card__veil"><span class="card__play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></span>
+        </button>
+        <button class="heart card__heart" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+        </button>
+      </div>
+      <!-- Hidden from screen readers: the cover button already says the name. -->
+      <p class="card__name" aria-hidden="true"></p>
+    </li>
+  </template>
+
+  <dialog class="dialog preview" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog__panel">
+      <div class="preview__head">
+        <h2 class="preview__title" id="preview-title"></h2>
+        <button class="heart" id="preview-heart" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-close aria-label="Close preview" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <div class="preview__stage">
+        <div class="preview__art">
+          <span class="preview__blur" id="preview-blur"></span>
+          <span class="cover" id="preview-cover"></span>
+        </div>
+        <div class="reels">
+          <div class="reels__board" id="reels" role="img" aria-label="Sample board of five reels and three rows, with three treasure chest scatters"></div>
+        </div>
+      </div>
+
+      <div class="console">
+        <p class="readout">
+          <img src="tidebound-assets/symbols/coin.webp" width="391" height="405" alt="">
+          <span><span class="readout__label">Demo credits</span><strong class="readout__value">1,000</strong></span>
+        </p>
+        <button class="btn btn--gold console__spin" id="spin" type="button" disabled aria-describedby="spin-note">Spin</button>
+        <p class="readout">
+          <img src="tidebound-assets/symbols/chest.webp" width="443" height="395" alt="">
+          <span><span class="readout__label">Free spins</span><strong class="readout__value">0</strong></span>
+        </p>
+      </div>
+      <p class="preview__note" id="spin-note">Visual preview only. Spins are disabled.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dialog login" id="login-dialog" aria-labelledby="login-title">
+    <div class="dialog__panel">
+      <img class="login__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="" loading="lazy">
+      <button class="icon-btn login__close" type="button" data-close aria-label="Close login">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <img class="login__logo" src="tidebound-assets/brand.webp" width="1220" height="262" alt="Tidebound">
+      <h2 class="login__title" id="login-title">Demo login</h2>
+      <!-- Plain text on purpose: there is no field here to type into or submit. -->
+      <dl class="login__fields">
+        <div class="login__field"><dt>Username</dt><dd>YaxDev</dd></div>
+        <div class="login__field"><dt>Password</dt><dd><span class="login__dots" aria-hidden="true"></span><span class="sr-only">Not needed for the demo</span></dd></div>
+      </dl>
+      <button class="btn btn--gold btn--wide" id="login-enter" type="button" autofocus>Enter lobby</button>
+      <button class="btn btn--ghost btn--wide" id="login-guest" type="button">Continue as guest</button>
+    </div>
+  </dialog>
+
+</body>
+</html>
