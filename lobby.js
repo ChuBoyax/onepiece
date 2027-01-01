@@ -135,28 +135,62 @@
     return img;
   }
 
-  function fillCover(container, game, options = {}) {
+  // Keeps the placeholder up until every image in the box is ready, then lets
+  // them fade in. A box can be refilled meanwhile, so only its current images
+  // may take the placeholder away.
+  async function revealWhenReady(box) {
+    const images = [...box.querySelectorAll('img')];
+    if (images.every((img) => img.complete && img.naturalWidth)) {
+      box.classList.remove('is-loading');
+      return;
+    }
+    box.classList.add('is-loading');
+    await Promise.allSettled(images.map((img) => img.decode()));
+    if (box.contains(images[0])) box.classList.remove('is-loading');
+  }
+
+  function fillCover(container, game, alt = '') {
     const isScene = Boolean(game.titleArt);
     const art = isScene
-      ? createImage('cover__art', game.art, 1152, 382, { ...options, srcset: game.srcset })
-      : createImage('cover__art', game.art, 312, 416, options);
+      ? createImage('cover__art', game.art, 1152, 382, { alt, srcset: game.srcset })
+      : createImage('cover__art', game.art, 312, 416, { alt });
 
+    container.style.setProperty('--tint', game.accent);
     container.classList.toggle('cover--scene', isScene);
     container.replaceChildren(art);
 
     if (isScene) {
       art.style.objectPosition = container.closest('.preview') ? '' : `${game.sceneX} 50%`;
-      container.append(createImage('cover__title', game.titleArt, 720, 302, { lazy: options.lazy }));
+      container.append(createImage('cover__title', game.titleArt, 720, 302));
     }
+    revealWhenReady(container);
+  }
+
+  // Covers download when they scroll into view. The browser's own lazy loading
+  // starts more than a screen early, which here means the whole lobby at once.
+  const coverWatcher = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+      coverWatcher.unobserve(target);
+      fillCover(target, GAME_BY_ID.get(target.dataset.cover));
+    });
+  });
+
+  function fillCoverOnView(container, game) {
+    container.dataset.cover = game.id;
+    container.style.setProperty('--tint', game.accent);
+    container.classList.add('is-loading');
+    coverWatcher.observe(container);
   }
 
   function createCard(game) {
     const card = ui.cardTemplate.content.firstElementChild.cloneNode(true);
     const open = card.querySelector('.card__open');
     const heart = card.querySelector('.heart');
+    const cover = card.querySelector('.cover');
 
-    // Only the covers on the first screen load right away.
-    fillCover(card.querySelector('.cover'), game, { lazy: POSTERS.indexOf(game) < 0 || POSTERS.indexOf(game) > 5 });
+    // The first two phone rows are always on screen, so they skip the wait.
+    if (POSTERS.slice(0, 6).includes(game)) fillCover(cover, game);
+    else fillCoverOnView(cover, game);
 
     open.dataset.preview = game.id;
     open.setAttribute('aria-label', `Preview ${game.title}${game.badge ? `, ${game.badge}` : ''}`);
@@ -197,15 +231,17 @@
     },
   });
 
-  // The first screen loads alone. Once it is done, fetch what comes next: the
-  // other banner and the reel symbols.
-  function loadNext() {
-    const load = () => {
-      ui.track.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
-      slot.warm();
-    };
-    if ('requestIdleCallback' in window) requestIdleCallback(load);
-    else setTimeout(load, 200);
+  // The banners after the first download once someone reaches for the carousel.
+  // Their images start hidden, because browsers fetch a lazy image that is only
+  // one slide away.
+  function loadSlides() {
+    ui.slides.slice(1).forEach((slide) => {
+      slide.querySelectorAll('img').forEach((img) => {
+        img.hidden = false;
+        img.loading = 'eager';
+      });
+      revealWhenReady(slide);
+    });
   }
 
   /* Library --------------------------------------------------------------- */
@@ -524,7 +560,7 @@
     ui.preview.style.setProperty('--scene-x', game.sceneX ?? '50%');
     ui.previewTitle.textContent = game.title;
     ui.previewBlur.replaceChildren(createImage('', game.art, 312, 416, { lazy: true }));
-    fillCover(ui.previewCover, game, { alt: `${game.title} cover art` });
+    fillCover(ui.previewCover, game, `${game.title} cover art`);
     ui.previewHeart.setAttribute('aria-label', `Favorite ${game.title}`);
     ui.previewHeart.classList.remove('is-popping');
     syncHeart(ui.previewHeart, game.id);
@@ -626,5 +662,6 @@
   history.replaceState(null, ''); // a reload always starts in the lobby
   enableSwipe();
   render();
-  window.addEventListener('load', loadNext, { once: true });
+  ui.hero.addEventListener('pointerenter', loadSlides, { once: true });
+  ui.hero.addEventListener('focusin', loadSlides, { once: true });
 })();

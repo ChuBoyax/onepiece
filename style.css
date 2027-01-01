@@ -591,11 +591,13 @@ button {
   white-space: nowrap;
 }
 
+/* A set width, with the ratio from the image attributes, keeps the space
+   reserved while the title is still loading. */
 .slide__title {
-  width: auto;
+  width: 88%;
   height: auto;
-  max-width: 88%;
   max-height: 45%;
+  object-fit: contain;
   filter: drop-shadow(0 6px 12px rgb(0 0 0 / .45));
 }
 
@@ -797,7 +799,16 @@ button {
 
 /* Cover art. Featured games have no poster file, so theirs is composed from
    the supplied banner scene and title artwork. */
-.cover { position: absolute; inset: 0; display: block; overflow: hidden; }
+/* The tint shows until the artwork arrives, and stays if it never does. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%,
+    color-mix(in srgb, var(--tint, var(--navy)) 46%, var(--navy)),
+    color-mix(in srgb, var(--tint, var(--navy)) 14%, var(--navy)) 85%);
+}
 
 .cover__art { width: 100%; height: 100%; object-fit: cover; }
 
@@ -817,6 +828,34 @@ button {
   width: 90%;
   height: auto;
   filter: drop-shadow(0 4px 8px rgb(0 0 0 / .5));
+}
+
+/* Lazy loading: a light sweeps over the placeholder, then the art fades in. */
+.cover img,
+.slide img { transition: opacity 280ms var(--ease); }
+
+.cover.is-loading img,
+.slide.is-loading img { opacity: 0; }
+
+/* The symbols appear at once: fading fifteen of them drops frames on phones. */
+.reels__board.is-loading img { visibility: hidden; }
+
+.cover.is-loading::before,
+.slide.is-loading::after,
+.reels__board.is-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .2) 50%, transparent 70%);
+  animation: sweep 1.3s linear infinite;
+  pointer-events: none;
+}
+
+.reels__board.is-loading::before { z-index: 1; }
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
 
 .ribbon {
@@ -1424,7 +1463,7 @@ button {
 @media (max-width: 389px) {
   .toolbar__swords { display: none; }
   .slide__content { gap: 4px; padding-bottom: 19px; }
-  .slide__title { max-width: 82%; }
+  .slide__title { width: 82%; }
 }
 
 @media (max-width: 429px) {
@@ -1482,7 +1521,7 @@ button {
   .hero { height: clamp(256px, 23.3vw, 358px); margin-bottom: 26px; border-radius: 23px; }
   .slide__scene { object-position: 60% 30%; }
   .slide__series { font-size: 2.125rem; }
-  .slide__title { max-width: 94%; }
+  .slide__title { width: 94%; }
   .slide__content { gap: 8px; width: 36%; min-width: 310px; padding: 0 0 0 16px; }
   .slide__tag { gap: 9px; font-size: .8125rem; letter-spacing: .1em; }
   .slide__tag .icon { width: 13px; height: 13px; }

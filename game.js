@@ -92,6 +92,7 @@
     let credits = START_CREDITS;
     let bet = BETS[1];
     let busy = false;
+    let symbolsReady = false;
     let pending = null; // result of the spin on screen, not paid out yet
     let bannerTimer = 0;
     let runId = 0; // changes when a game closes, which abandons a running spin
@@ -105,7 +106,7 @@
       const img = new Image(220, 220);
       cell.className = symbol === SCATTER ? 'cell cell--scatter' : 'cell';
       img.alt = '';
-      img.loading = 'lazy'; // the lobby comes first, see loadSymbols
+      img.loading = 'lazy'; // waits for the first game to open, see loadSymbols
       img.decoding = 'sync'; // already decoded, so reels never flash empty cells
       img.src = `${assets}/symbols/${symbol}.webp`;
       cell.append(img);
@@ -113,9 +114,19 @@
     }));
     const createCell = (symbol) => cellFor[symbol].cloneNode(true);
 
-    // Lazy images outside the page never start on their own.
-    function loadSymbols() {
-      Object.values(cellFor).forEach(({ firstChild: img }) => { img.loading = 'eager'; });
+    // The reels show a placeholder and cannot spin until the symbols are here.
+    let symbolsRequested = false;
+    async function loadSymbols() {
+      if (symbolsRequested) return;
+      symbolsRequested = true;
+      ui.board.classList.add('is-loading');
+      await Promise.allSettled(Object.values(cellFor).map(({ firstChild: img }) => {
+        img.loading = 'eager';
+        return img.decode();
+      }));
+      symbolsReady = true;
+      ui.board.classList.remove('is-loading');
+      renderControls();
     }
 
     const reels = IDLE_BOARD[0].map(() => {
@@ -215,7 +226,7 @@
       ui.bet.textContent = bet;
       ui.spin.textContent = broke && !busy ? 'Refill' : 'Spin';
       // aria-disabled keeps keyboard focus on the button while the reels turn.
-      ui.spin.setAttribute('aria-disabled', String(busy));
+      ui.spin.setAttribute('aria-disabled', String(busy || !symbolsReady));
       ui.betDown.setAttribute('aria-disabled', String(lockBet || bet === BETS[0]));
       ui.betUp.setAttribute('aria-disabled', String(lockBet || bet === BETS.at(-1)));
     }
@@ -266,7 +277,7 @@
     }
 
     async function play() {
-      if (busy) return;
+      if (busy || !symbolsReady) return;
 
       if (!session.freeSpins && credits < bet) {
         credits = START_CREDITS;
@@ -328,14 +339,6 @@
         busy = false;
         if (session) payOut();
         reels.forEach(({ strip }) => strip.getAnimations().forEach((animation) => animation.cancel()));
-      },
-
-      // Loads and decodes the symbols ahead of time. Left to the first opening,
-      // that work lands in the middle of its transition and drops frames.
-      warm() {
-        loadSymbols();
-        if (!session) draw(IDLE_BOARD); // an opened game already has its board
-        ui.board.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
       },
     };
   };
