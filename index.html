@@ -8,8 +8,9 @@
   <meta name="theme-color" content="#0A1324">
   <link rel="icon" type="image/webp" href="assets/symbols/skull.webp">
   <link rel="preload" as="image" type="image/webp" href="assets/featured/bounty-1152.webp" imagesrcset="assets/featured/bounty-1152.webp 1152w, assets/featured/bounty-1536.webp 1536w" imagesizes="(max-width: 760px) 384px, 92vw" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-700.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-700-italic.woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer fetchpriority="high"></script>
   <script src="lobby.js" defer fetchpriority="high"></script>
 </head>
 <body>
@@ -322,7 +323,7 @@
           <span class="cover" id="preview-cover"></span>
         </div>
         <div class="reels">
-          <div class="reels__board" id="reels" role="img" aria-label="Reels"></div>
+          <div class="reels__board is-loading" id="reels" role="img" aria-label="Reels"></div>
           <p class="reels__banner" id="reels-banner" aria-hidden="true" hidden></p>
         </div>
       </div>
@@ -341,15 +342,15 @@
           <span><span class="readout__label">Free spins</span><strong class="readout__value" id="play-free">0</strong></span>
         </p>
         <div class="stepper" role="group" aria-label="Bet">
-          <button class="stepper__btn" id="bet-down" type="button" aria-label="Lower bet">
+          <button class="stepper__btn" id="bet-down" type="button" aria-label="Lower bet" aria-disabled="true">
             <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
           </button>
           <p><span class="readout__label">Bet</span><strong class="readout__value" id="play-bet">20</strong></p>
-          <button class="stepper__btn" id="bet-up" type="button" aria-label="Raise bet">
+          <button class="stepper__btn" id="bet-up" type="button" aria-label="Raise bet" aria-disabled="true">
             <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
           </button>
         </div>
-        <button class="btn btn--gold console__spin" id="spin" type="button" aria-describedby="spin-note">Spin</button>
+        <button class="btn btn--gold console__spin" id="spin" type="button" aria-describedby="spin-note" aria-disabled="true">Spin</button>
       </div>
       <p class="preview__note" id="spin-note">Demo play. Scripted results, no real money.</p>
       <p class="sr-only" id="play-status" role="status"></p>

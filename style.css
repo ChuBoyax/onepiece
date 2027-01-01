@@ -8,21 +8,21 @@
 
 @font-face {
   font-family: "DM Sans";
-  src: url("tidebound-assets/fonts/DMSans_400Regular.ttf") format("truetype");
+  src: url("assets/fonts/dm-sans-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "DM Sans";
-  src: url("tidebound-assets/fonts/DMSans_700Bold.ttf") format("truetype");
+  src: url("assets/fonts/dm-sans-700.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Barlow Condensed";
-  src: url("tidebound-assets/fonts/BarlowCondensed_700Bold_Italic.ttf") format("truetype");
+  src: url("assets/fonts/barlow-condensed-700-italic.woff2") format("woff2");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
@@ -713,9 +713,25 @@ button {
 /* Poster grid ------------------------------------------------------------- */
 
 .grid {
+  --cols: 3;
+  --rows: 4; /* rows that the 12 games fill */
+  --row-gap: 12px;
+  --col-gap: 9px;
+  --name-h: calc(7px + .8125rem * 1.25);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 9px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--row-gap) var(--col-gap);
+}
+
+/* Holds the space of every row until lobby.js adds the games, so the footer
+   does not jump. Percentages here are of the grid width. */
+.grid:empty::before {
+  content: "";
+  grid-column: 1 / -1;
+  padding-top: calc(
+    var(--rows) * ((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols) * 4 / 3 + var(--name-h))
+    + (var(--rows) - 1) * var(--row-gap)
+  );
 }
 
 .card__name {
@@ -1243,6 +1259,9 @@ button {
   box-shadow: 0 0 0 1px #5B3706;
 }
 
+/* The shape of five by three cells, for the moment before game.js fills them */
+.reels__board:empty { aspect-ratio: 5 / 3; }
+
 /* Recessed shadow from the frame onto the board */
 .reels__board::after {
   content: "";
@@ -1545,7 +1564,7 @@ button {
   .pill__extra { display: inline; }
   .pill .icon { width: 17px; height: 17px; }
 
-  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid { --cols: 4; --rows: 3; --row-gap: 14px; --col-gap: 14px; --name-h: calc(9px + .9375rem * 1.25); }
   .card__name { padding-top: 9px; font-size: .9375rem; }
   .card__heart { top: 3px; right: 3px; }
   .heart .icon { width: 34px; height: 34px; padding: 8px; }
@@ -1613,7 +1632,7 @@ button {
   .readout { gap: 9px; padding-inline: 12px; }
 
   .promo__posters img { width: 112px; }
-  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .grid { --cols: 5; --row-gap: 16px; --col-gap: 16px; }
 }
 
 /* Desktop: the menu moves into the header --------------------------------- */
@@ -1641,7 +1660,7 @@ button {
   .tab[aria-current="page"]::before { opacity: 0; }
 
   .slide__content { width: 34%; min-width: 0; }
-  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+  .grid { --cols: 6; --rows: 2; --row-gap: 18px; --col-gap: 18px; }
   .site-footer { padding-block: 30px 34px; }
 }
 

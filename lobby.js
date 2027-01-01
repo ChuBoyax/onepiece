@@ -1,7 +1,7 @@
 /* Tidebound — Scatter Arcade
    Visual prototype. All state lives in memory and resets on reload.
    Nothing here makes a network request or stores data. The slot demo inside
-   the preview dialog lives in game.js. */
+   the preview dialog lives in game.js, which loads when a game is opened. */
 (() => {
   'use strict';
 
@@ -214,22 +214,71 @@
   // Cards are created once and moved around, so artwork never reloads.
   const cards = new Map(ALL_GAMES.map((game) => [game.id, createCard(game)]));
 
-  // One slot demo is shared by every game.
-  const slot = window.createSlotDemo({
-    assets: ASSETS,
-    ui: {
-      board: byId('reels'),
-      banner: byId('reels-banner'),
-      credits: byId('play-credits'),
-      win: byId('play-win'),
-      freeSpins: byId('play-free'),
-      bet: byId('play-bet'),
-      betDown: byId('bet-down'),
-      betUp: byId('bet-up'),
-      spin: byId('spin'),
-      status: byId('play-status'),
-    },
+  /* Slot demo ------------------------------------------------------------- */
+
+  const slotUi = {
+    board: byId('reels'),
+    banner: byId('reels-banner'),
+    credits: byId('play-credits'),
+    win: byId('play-win'),
+    freeSpins: byId('play-free'),
+    bet: byId('play-bet'),
+    betDown: byId('bet-down'),
+    betUp: byId('bet-up'),
+    spin: byId('spin'),
+    status: byId('play-status'),
+  };
+  const slotNote = byId('spin-note');
+  const SLOT_NOTE = slotNote.textContent;
+
+  let slot = null; // shared by every game, set once game.js has run
+  let slotRequest = null;
+
+  // The slot demo is a script of its own, so the lobby does not wait for it.
+  function loadSlot() {
+    slotRequest ??= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'game.js';
+      script.onload = resolve;
+      script.onerror = () => {
+        script.remove();
+        slotRequest = null; // the next try starts over
+        reject(new Error('game.js did not load'));
+      };
+      document.head.append(script);
+    }).then(() => { slot = window.createSlotDemo({ assets: ASSETS, ui: slotUi }); });
+    return slotRequest;
+  }
+
+  // index.html already holds the loading state; this also restores it on Retry.
+  function showSlotState(failed) {
+    slotUi.board.classList.toggle('is-loading', !failed);
+    slotUi.spin.setAttribute('aria-disabled', String(!failed));
+    slotUi.spin.textContent = failed ? 'Retry' : 'Spin';
+    slotNote.textContent = failed ? 'The game did not load. Check your connection.' : SLOT_NOTE;
+    slotUi.status.textContent = failed ? slotNote.textContent : '';
+  }
+
+  async function openSlot(game) {
+    if (!slot) {
+      showSlotState(false);
+      try {
+        await loadSlot();
+      } catch {
+        showSlotState(true);
+        return;
+      }
+      // The player may have closed the preview or moved on to another game.
+      if (!ui.preview.open || state.previewId !== game.id) return;
+    }
+    slot.open(game.id, ALL_GAMES.indexOf(game));
+  }
+
+  slotUi.spin.addEventListener('click', () => {
+    if (!slotRequest) openSlot(GAME_BY_ID.get(state.previewId)); // only after a failed load
   });
+
+  /* Carousel images ------------------------------------------------------- */
 
   // The banners after the first download once someone reaches for the carousel.
   // Their images start hidden, because browsers fetch a lazy image that is only
@@ -564,7 +613,7 @@
     ui.previewHeart.setAttribute('aria-label', `Favorite ${game.title}`);
     ui.previewHeart.classList.remove('is-popping');
     syncHeart(ui.previewHeart, game.id);
-    slot.open(game.id, ALL_GAMES.indexOf(game));
+    openSlot(game);
     if (state.view === 'recent') render();
     else renderAccount();
   }
@@ -587,7 +636,7 @@
       if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
     });
     dialog.addEventListener('close', () => {
-      if (dialog === ui.preview) slot.close();
+      if (dialog === ui.preview) slot?.close();
       lockPage(false);
       if (history.state?.dialog) history.back();
     });
@@ -657,6 +706,11 @@
     const heart = event.target.closest('[data-favorite]');
     if (opener) openDialog({ dialog: 'preview', game: opener.dataset.preview });
     else if (heart) toggleFavorite(heart.dataset.favorite, heart);
+  });
+
+  // Touching or pointing at a game fetches game.js a moment before the tap lands.
+  byId('lobby').addEventListener('pointerover', (event) => {
+    if (!slotRequest && event.target.closest('[data-preview]')) loadSlot().catch(() => {});
   });
 
   history.replaceState(null, ''); // a reload always starts in the lobby
