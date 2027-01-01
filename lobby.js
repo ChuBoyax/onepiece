@@ -1,6 +1,7 @@
 /* Tidebound — Scatter Arcade
    Visual prototype. All state lives in memory and resets on reload.
-   Nothing here makes a network request, stores data or produces an outcome. */
+   Nothing here makes a network request or stores data. The slot demo inside
+   the preview dialog lives in game.js. */
 (() => {
   'use strict';
 
@@ -41,13 +42,6 @@
 
   const ALL_GAMES = [...FEATURED, ...POSTERS];
   const GAME_BY_ID = new Map(ALL_GAMES.map((game) => [game.id, game]));
-
-  // One fixed board for every preview. It is never shuffled or redrawn.
-  const BOARD = [
-    ['ruby', 'chest', 'fruit', 'coin', 'blades'],
-    ['dial', 'bottle', 'chest', 'skull', 'ruby'],
-    ['fruit', 'blades', 'pearl', 'chest', 'dial'],
-  ];
 
   // The library shows game covers. Every other view is a page in index.html.
   const HEADINGS = { lobby: 'Scatter games', favorites: 'Favorites', recent: 'Recent' };
@@ -109,7 +103,6 @@
     previewHeart: byId('preview-heart'),
     previewCover: byId('preview-cover'),
     previewBlur: byId('preview-blur'),
-    reels: byId('reels'),
     login: byId('login-dialog'),
   };
 
@@ -171,21 +164,28 @@
   // Cards are created once and moved around, so artwork never reloads.
   const cards = new Map(ALL_GAMES.map((game) => [game.id, createCard(game)]));
 
-  function buildBoard() {
-    ui.reels.replaceChildren(...BOARD.flat().map((symbol) => {
-      const cell = document.createElement('div');
-      cell.className = symbol === 'chest' ? 'cell cell--scatter' : 'cell';
-      cell.append(createImage('', `${ASSETS}/symbols/${symbol}.webp`, 400, 400));
-      return cell;
-    }));
-  }
+  // One slot demo is shared by every game.
+  const slot = window.createSlotDemo({
+    assets: ASSETS,
+    ui: {
+      board: byId('reels'),
+      banner: byId('reels-banner'),
+      credits: byId('play-credits'),
+      win: byId('play-win'),
+      freeSpins: byId('play-free'),
+      bet: byId('play-bet'),
+      betDown: byId('bet-down'),
+      betUp: byId('bet-up'),
+      spin: byId('spin'),
+      status: byId('play-status'),
+    },
+  });
 
-  // Decodes the symbols while the page is idle. Left to the first preview, the
-  // work lands in the middle of its opening transition and drops frames.
+  // Done while the page is idle. Left to the first preview, the decoding lands
+  // in the middle of its opening transition and drops frames.
   function warmBoard() {
-    const decode = () => ui.reels.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
-    if ('requestIdleCallback' in window) requestIdleCallback(decode);
-    else setTimeout(decode, 200);
+    if ('requestIdleCallback' in window) requestIdleCallback(slot.warm);
+    else setTimeout(slot.warm, 200);
   }
 
   /* Library --------------------------------------------------------------- */
@@ -508,6 +508,7 @@
     ui.previewHeart.setAttribute('aria-label', `Favorite ${game.title}`);
     ui.previewHeart.classList.remove('is-popping');
     syncHeart(ui.previewHeart, game.id);
+    slot.open(game.id, ALL_GAMES.indexOf(game));
     if (state.view === 'recent') render();
     else renderAccount();
   }
@@ -530,6 +531,7 @@
       if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      if (dialog === ui.preview) slot.close();
       lockPage(false);
       if (history.state?.dialog) history.back();
     });
@@ -602,7 +604,6 @@
   });
 
   history.replaceState(null, ''); // a reload always starts in the lobby
-  buildBoard();
   enableSwipe();
   render();
   window.addEventListener('load', warmBoard, { once: true });

@@ -173,7 +173,7 @@ button {
     0 8px 18px rgb(0 0 0 / .35);
 }
 
-.btn--gold:active:not(:disabled) {
+.btn--gold:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(2px);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / .55),
@@ -1187,6 +1187,7 @@ button {
 
 /* Reels */
 .reels {
+  position: relative;
   align-self: start;
   padding: 7px;
   border-radius: 16px;
@@ -1199,11 +1200,12 @@ button {
 }
 
 .reels__board {
+  --gap: 2px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
+  gap: var(--gap);
+  padding: var(--gap);
   overflow: hidden;
   border-radius: 10px;
   background: #7A5717;
@@ -1220,7 +1222,17 @@ button {
   pointer-events: none;
 }
 
+/* One column. While it spins, the tail hangs below the three final cells. */
+.reel { min-width: 0; overflow: hidden; }
+
+.reel__strip,
+.reel__tail { display: grid; gap: var(--gap); }
+
+.reel__strip { position: relative; will-change: transform; }
+.reel__tail { position: absolute; top: calc(100% + var(--gap)); right: 0; left: 0; }
+
 .cell {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -1239,14 +1251,83 @@ button {
 
 .cell--scatter img { width: 88%; height: 88%; }
 
-/* Credits, spin, free spins */
+/* A win dims the other cells and pulses a ring on the winning ones. */
+.cell img { transition: opacity var(--base) var(--ease); }
+.has-win .cell:not(.is-win) img { opacity: .32; }
+
+.is-win::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px #FFF3B4, inset 0 0 20px rgb(255 204 70 / .85);
+  animation: win-pulse 420ms ease-in-out 5 alternate;
+}
+
+@keyframes win-pulse {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}
+
+.reels__banner {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  padding: 7px 12px 9px;
+  background: linear-gradient(90deg, transparent, rgb(6 12 25 / .9) 22%, rgb(6 12 25 / .9) 78%, transparent);
+  color: var(--gold);
+  font: italic 700 1.875rem/1 var(--display);
+  letter-spacing: .03em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgb(0 0 0 / .7);
+  transform: translateY(-50%);
+  animation: banner-in 220ms var(--ease);
+  pointer-events: none;
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(-50%) scale(.8); }
+}
+
+/* Credits, win, free spins, then the bet and the spin button */
 .console {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
+
+.console .readout { grid-column: span 2; }
+.console .stepper,
+.console .console__spin { grid-column: span 3; }
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  border-radius: 12px;
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 6px rgb(0 0 0 / .4);
+  text-align: center;
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 50px;
+  border-radius: 12px;
+  color: var(--gold);
+  transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+
+.stepper__btn .icon { width: 20px; height: 20px; stroke-width: 2.4; }
+.stepper__btn:active { transform: scale(.88); }
+
+.stepper__btn[aria-disabled="true"] { opacity: .35; cursor: not-allowed; }
+.console__spin[aria-disabled="true"] { cursor: progress; filter: saturate(.7) brightness(.72); }
 
 .readout {
   display: flex;
@@ -1279,9 +1360,9 @@ button {
 }
 
 .console__spin {
-  min-height: 46px;
+  min-height: 50px;
   padding: 0 20px;
-  font: italic 700 1.375rem/1 var(--display);
+  font: italic 700 1.625rem/1 var(--display);
   letter-spacing: .03em;
   text-transform: uppercase;
 }
@@ -1354,7 +1435,7 @@ button {
   .slide__title { max-width: 82%; }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 429px) {
   .readout img { display: none; }
 }
 
@@ -1471,9 +1552,12 @@ button {
   .preview__art .cover__title { display: block; }
 
   .reels { padding: 10px; border-radius: 20px; }
-  .reels__board { gap: 3px; padding: 3px; border-radius: 12px; }
+  .reels__board { --gap: 3px; border-radius: 12px; }
+  .reels__banner { font-size: 2.75rem; padding-block: 11px 13px; }
 
-  .console { grid-template-columns: 1fr minmax(180px, auto) 1fr; gap: 16px; margin-top: 20px; }
+  .console { gap: 12px; margin-top: 18px; }
+  .stepper { min-height: 56px; border-radius: 14px; }
+  .stepper__btn { width: 56px; height: 56px; }
   .readout { gap: 12px; min-height: 56px; padding: 6px 16px; border-radius: 14px; }
   .readout img { width: 34px; height: 34px; }
   .readout__label { font-size: .8125rem; }
@@ -1490,6 +1574,13 @@ button {
 
   .lobby { padding-top: 24px; }
   .hero { margin-bottom: 30px; }
+
+  .console { grid-template-columns: repeat(3, minmax(0, 1fr)) 178px 184px; }
+  .console .readout,
+  .console .stepper,
+  .console .console__spin { grid-column: auto; }
+  .readout { gap: 9px; padding-inline: 12px; }
+
   .promo__posters img { width: 112px; }
   .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 }
@@ -1573,7 +1664,7 @@ button {
 /* Hover, for devices that really have it ---------------------------------- */
 
 @media (hover: hover) {
-  .btn--gold:hover:not(:disabled, :active) {
+  .btn--gold:hover:not(:disabled, [aria-disabled="true"], :active) {
     filter: brightness(1.05);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / .8),
