@@ -6,11 +6,11 @@
   <title>Tidebound — Scatter Arcade</title>
   <meta name="description" content="Tidebound, a pirate-anime scatter game lobby. Visual demo only.">
   <meta name="theme-color" content="#0A1324">
-  <link rel="icon" type="image/webp" href="tidebound-assets/symbols/skull.webp">
-  <link rel="preload" as="image" type="image/webp" href="tidebound-assets/featured/bounty.webp" fetchpriority="high">
+  <link rel="icon" type="image/webp" href="assets/symbols/skull.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/featured/bounty-1152.webp" imagesrcset="assets/featured/bounty-1152.webp 1152w, assets/featured/bounty-1536.webp 1536w" imagesizes="(max-width: 760px) 384px, 92vw" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
-  <script src="lobby.js" defer></script>
+  <script src="game.js" defer fetchpriority="high"></script>
+  <script src="lobby.js" defer fetchpriority="high"></script>
 </head>
 <body>
 
@@ -40,23 +40,23 @@
 
   <header class="site-header" id="site-header">
     <div class="shell site-header__bar">
-      <img class="brand" src="tidebound-assets/brand.webp" width="1220" height="262" alt="Tidebound">
+      <img class="brand" src="assets/brand.webp" width="450" height="97" alt="Tidebound">
 
       <nav class="tabs" aria-label="Main">
         <button class="tab" type="button" data-view="lobby" aria-current="page">
-          <img class="tab__icon" src="tidebound-assets/symbols/dial.webp" width="339" height="389" alt=""><span>Home</span>
+          <img class="tab__icon" src="assets/symbols/dial.webp" width="220" height="252" alt=""><span>Home</span>
         </button>
         <button class="tab" type="button" data-view="promotion">
-          <img class="tab__icon" src="tidebound-assets/symbols/bottle.webp" width="351" height="418" alt=""><span>Promotion</span>
+          <img class="tab__icon" src="assets/symbols/bottle.webp" width="220" height="262" alt=""><span>Promotion</span>
         </button>
         <button class="tab tab--earn" type="button" data-view="earn">
-          <span class="tab__portrait"><img src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt=""></span><span>Earn</span>
+          <span class="tab__portrait"><img src="assets/featured/captain.webp" width="176" height="176" alt=""></span><span>Earn</span>
         </button>
         <button class="tab" type="button" data-view="deposit">
-          <img class="tab__icon" src="tidebound-assets/symbols/coin.webp" width="391" height="405" alt=""><span>Deposit</span>
+          <img class="tab__icon" src="assets/symbols/coin.webp" width="220" height="228" alt=""><span>Deposit</span>
         </button>
         <button class="tab" type="button" data-view="member">
-          <img class="tab__icon" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt=""><span>Member</span>
+          <img class="tab__icon" src="assets/symbols/skull.webp" width="220" height="205" alt=""><span>Member</span>
         </button>
       </nav>
 
@@ -95,13 +95,13 @@
     <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured games">
       <div class="hero__track" id="hero-track">
         <article class="slide" aria-roledescription="slide" aria-label="Captain’s Bounty">
-          <img class="slide__scene" src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt="" fetchpriority="high" draggable="false">
+          <img class="slide__scene" src="assets/featured/bounty-1152.webp" srcset="assets/featured/bounty-1152.webp 1152w, assets/featured/bounty-1536.webp 1536w" sizes="(max-width: 760px) 384px, 92vw" width="1536" height="510" alt="" fetchpriority="high" draggable="false">
           <div class="slide__content">
             <p class="slide__tag">
               <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Featured game<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
             </p>
             <p class="slide__series">One Piece</p>
-            <img class="slide__title" src="tidebound-assets/featured/bounty-title.webp" width="1226" height="514" alt="Captain’s Bounty" draggable="false">
+            <img class="slide__title" src="assets/featured/bounty-title.webp" width="720" height="302" alt="Captain’s Bounty" draggable="false">
             <button class="btn btn--gold slide__cta" type="button" data-preview="captains-bounty" aria-label="Preview game: Captain’s Bounty">
               <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Preview game
             </button>
@@ -109,13 +109,13 @@
         </article>
 
         <article class="slide" aria-roledescription="slide" aria-label="Golden Compass" inert>
-          <img class="slide__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="" fetchpriority="low" draggable="false">
+          <img class="slide__scene" src="assets/featured/compass-1152.webp" srcset="assets/featured/compass-1152.webp 1152w, assets/featured/compass-1536.webp 1536w" sizes="(max-width: 760px) 384px, 92vw" width="1536" height="510" alt="" loading="lazy" draggable="false">
           <div class="slide__content">
             <p class="slide__tag">
               <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Featured game<svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
             </p>
             <p class="slide__series">One Piece</p>
-            <img class="slide__title" src="tidebound-assets/featured/compass-title.webp" width="1197" height="434" alt="Golden Compass" draggable="false">
+            <img class="slide__title" src="assets/featured/compass-title.webp" width="720" height="261" alt="Golden Compass" loading="lazy" draggable="false">
             <button class="btn btn--gold slide__cta" type="button" data-preview="golden-compass" aria-label="Preview game: Golden Compass">
               <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Preview game
             </button>
@@ -140,7 +140,7 @@
     <section class="library" id="library" aria-labelledby="library-title">
       <div class="toolbar">
         <div class="toolbar__heading">
-          <img class="toolbar__swords" src="tidebound-assets/symbols/blades.webp" width="419" height="393" alt="">
+          <img class="toolbar__swords" src="assets/symbols/blades.webp" width="220" height="206" alt="">
           <h2 class="toolbar__title" id="library-title" tabindex="-1">Scatter games</h2>
         </div>
         <div class="toolbar__tools">
@@ -162,7 +162,7 @@
       <ul class="grid" id="grid" role="list"></ul>
 
       <div class="empty" id="empty" hidden>
-        <img class="empty__art" id="empty-art" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt="">
+        <img class="empty__art" id="empty-art" src="assets/symbols/skull.webp" width="220" height="205" alt="">
         <h3 class="empty__title" id="empty-title"></h3>
         <p class="empty__text" id="empty-text"></p>
         <button class="btn btn--gold" id="empty-action" type="button"></button>
@@ -174,7 +174,7 @@
       <h2 class="page__title" id="promotion-title">Promotion</h2>
       <div class="promos">
         <article class="promo">
-          <img class="promo__scene" src="tidebound-assets/featured/bounty.webp" width="1536" height="510" alt="">
+          <img class="promo__scene" src="assets/featured/bounty-1152.webp" srcset="assets/featured/bounty-1152.webp 1152w, assets/featured/bounty-1536.webp 1536w" sizes="(max-width: 760px) 384px, 92vw" width="1536" height="510" alt="" loading="lazy">
           <div class="promo__body">
             <h3 class="promo__title">Captain’s Bounty</h3>
             <p class="promo__note">Featured game</p>
@@ -182,7 +182,7 @@
           </div>
         </article>
         <article class="promo">
-          <img class="promo__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="">
+          <img class="promo__scene" src="assets/featured/compass-1152.webp" srcset="assets/featured/compass-1152.webp 1152w, assets/featured/compass-1536.webp 1536w" sizes="(max-width: 760px) 384px, 92vw" width="1536" height="510" alt="" loading="lazy">
           <div class="promo__body">
             <h3 class="promo__title">Golden Compass</h3>
             <p class="promo__note">Featured game</p>
@@ -190,7 +190,7 @@
           </div>
         </article>
         <article class="promo promo--hot">
-          <div class="promo__posters"><img src="tidebound-assets/posters/blazing-raid.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/sun-vault.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/storm-beard.webp" width="312" height="416" alt="" loading="lazy"></div>
+          <div class="promo__posters"><img src="assets/posters/blazing-raid.webp" width="312" height="416" alt="" loading="lazy"><img src="assets/posters/sun-vault.webp" width="312" height="416" alt="" loading="lazy"><img src="assets/posters/storm-beard.webp" width="312" height="416" alt="" loading="lazy"></div>
           <div class="promo__body">
             <h3 class="promo__title">Hot right now</h3>
             <p class="promo__note">3 games</p>
@@ -198,7 +198,7 @@
           </div>
         </article>
         <article class="promo promo--new">
-          <div class="promo__posters"><img src="tidebound-assets/posters/skull-fortune.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/pink-powder.webp" width="312" height="416" alt="" loading="lazy"><img src="tidebound-assets/posters/shark-bay.webp" width="312" height="416" alt="" loading="lazy"></div>
+          <div class="promo__posters"><img src="assets/posters/skull-fortune.webp" width="312" height="416" alt="" loading="lazy"><img src="assets/posters/pink-powder.webp" width="312" height="416" alt="" loading="lazy"><img src="assets/posters/shark-bay.webp" width="312" height="416" alt="" loading="lazy"></div>
           <div class="promo__body">
             <h3 class="promo__title">New arrivals</h3>
             <p class="promo__note">3 games</p>
@@ -212,17 +212,17 @@
       <h2 class="page__title" id="earn-title">Earn</h2>
       <ul class="rows" role="list">
         <li class="row">
-          <img class="row__art" src="tidebound-assets/symbols/dial.webp" width="339" height="389" alt="">
+          <img class="row__art" src="assets/symbols/dial.webp" width="220" height="252" alt="" loading="lazy">
           <div class="row__text"><h3 class="row__title">Daily check-in</h3><p class="row__note">Once per visit</p></div>
           <button class="btn btn--gold row__action" id="check-in" type="button">Check in</button>
         </li>
         <li class="row">
-          <img class="row__art" src="tidebound-assets/symbols/chest.webp" width="443" height="395" alt="">
+          <img class="row__art" src="assets/symbols/chest.webp" width="220" height="196" alt="" loading="lazy">
           <div class="row__text"><h3 class="row__title">Preview 3 games</h3><p class="row__note"><span id="task-previews">0</span> of 3 opened</p></div>
           <progress class="meter" id="meter-previews" max="3" value="0" aria-label="Games previewed"></progress>
         </li>
         <li class="row">
-          <img class="row__art" src="tidebound-assets/symbols/pearl.webp" width="415" height="409" alt="">
+          <img class="row__art" src="assets/symbols/pearl.webp" width="220" height="217" alt="" loading="lazy">
           <div class="row__text"><h3 class="row__title">Save 3 favorites</h3><p class="row__note"><span id="task-favorites">0</span> of 3 saved</p></div>
           <progress class="meter" id="meter-favorites" max="3" value="0" aria-label="Favorites saved"></progress>
         </li>
@@ -256,7 +256,7 @@
     <section class="page page--narrow" id="page-member" aria-labelledby="member-title" hidden>
       <h2 class="page__title" id="member-title">Member</h2>
       <div class="panel profile">
-        <span class="profile__avatar"><img class="" src="tidebound-assets/symbols/skull.webp" width="419" height="391" alt=""></span>
+        <span class="profile__avatar"><img class="" src="assets/symbols/skull.webp" width="220" height="205" alt="" loading="lazy"></span>
         <div class="profile__text">
           <p class="profile__name" id="member-name">Guest</p>
           <p class="profile__balance"><svg class="icon" aria-hidden="true"><use href="#i-peso"/></svg><span class="sr-only">Pesos</span> 0.00</p>
@@ -274,7 +274,7 @@
       <h2 class="page__title" id="inbox-title">Messages</h2>
       <ul class="rows" role="list">
         <li class="row">
-          <img class="row__art" src="tidebound-assets/symbols/bottle.webp" width="351" height="418" alt="">
+          <img class="row__art" src="assets/symbols/bottle.webp" width="220" height="262" alt="" loading="lazy">
           <div class="row__text"><h3 class="row__title">Welcome aboard</h3><p class="row__note">Tap any cover to open its preview. This is a visual demo.</p></div>
           
         </li>
@@ -329,15 +329,15 @@
 
       <div class="console">
         <p class="readout">
-          <img src="tidebound-assets/symbols/coin.webp" width="391" height="405" alt="">
+          <img src="assets/symbols/coin.webp" width="220" height="228" alt="" loading="lazy">
           <span><span class="readout__label">Demo credits</span><strong class="readout__value" id="play-credits">1,000</strong></span>
         </p>
         <p class="readout">
-          <img src="tidebound-assets/symbols/ruby.webp" width="402" height="373" alt="">
+          <img src="assets/symbols/ruby.webp" width="220" height="204" alt="" loading="lazy">
           <span><span class="readout__label">Win</span><strong class="readout__value" id="play-win">0</strong></span>
         </p>
         <p class="readout">
-          <img src="tidebound-assets/symbols/chest.webp" width="443" height="395" alt="">
+          <img src="assets/symbols/chest.webp" width="220" height="196" alt="" loading="lazy">
           <span><span class="readout__label">Free spins</span><strong class="readout__value" id="play-free">0</strong></span>
         </p>
         <div class="stepper" role="group" aria-label="Bet">
@@ -358,11 +358,11 @@
 
   <dialog class="dialog login" id="login-dialog" aria-labelledby="login-title">
     <div class="dialog__panel">
-      <img class="login__scene" src="tidebound-assets/featured/compass.webp" width="1536" height="510" alt="" loading="lazy">
+      <img class="login__scene" src="assets/featured/compass-1152.webp" srcset="assets/featured/compass-1152.webp 1152w, assets/featured/compass-1536.webp 1536w" sizes="(max-width: 760px) 384px, 92vw" width="1536" height="510" alt="" loading="lazy">
       <button class="icon-btn login__close" type="button" data-close aria-label="Close login">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
-      <img class="login__logo" src="tidebound-assets/brand.webp" width="1220" height="262" alt="Tidebound">
+      <img class="login__logo" src="assets/brand.webp" width="450" height="97" alt="Tidebound" loading="lazy">
       <h2 class="login__title" id="login-title">Demo login</h2>
       <!-- Plain text on purpose: there is no field here to type into or submit. -->
       <dl class="login__fields">

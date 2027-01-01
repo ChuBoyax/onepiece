@@ -7,7 +7,17 @@
 
   /* Data ------------------------------------------------------------------ */
 
-  const ASSETS = 'tidebound-assets';
+  // Compressed copies, sized for how large each image is shown. The full-size
+  // originals stay in tidebound-assets.
+  const ASSETS = 'assets';
+
+  // Two widths per banner scene: phones take the smaller file.
+  const scene = (name) => ({
+    art: `${ASSETS}/featured/${name}-1152.webp`,
+    srcset: `${ASSETS}/featured/${name}-1152.webp 1152w, ${ASSETS}/featured/${name}-1536.webp 1536w`,
+    titleArt: `${ASSETS}/featured/${name}-title.webp`,
+  });
+  const SCENE_SIZES = '(max-width: 760px) 384px, 92vw';
   const DEMO_NAME = 'YaxDev';
 
   // `accent` is sampled from each cover. `focusY` frames the face in the short
@@ -32,11 +42,11 @@
   const FEATURED = [
     {
       id: 'captains-bounty', title: 'Captain’s Bounty', accent: '#FF4B4F', sceneX: '74%',
-      art: `${ASSETS}/featured/bounty.webp`, titleArt: `${ASSETS}/featured/bounty-title.webp`,
+      ...scene('bounty'),
     },
     {
       id: 'golden-compass', title: 'Golden Compass', accent: '#2FC6DA', sceneX: '72%',
-      art: `${ASSETS}/featured/compass.webp`, titleArt: `${ASSETS}/featured/compass-title.webp`,
+      ...scene('compass'),
     },
   ];
 
@@ -110,28 +120,33 @@
 
   /* Covers and cards ------------------------------------------------------ */
 
-  function createImage(className, src, width, height, alt = '') {
+  function createImage(className, src, width, height, { alt = '', lazy = false, srcset } = {}) {
     const img = new Image(width, height);
     img.className = className;
     img.alt = alt;
     img.decoding = 'async';
     img.draggable = false;
+    if (lazy) img.loading = 'lazy'; // has to be set before the source
+    if (srcset) {
+      img.sizes = SCENE_SIZES;
+      img.srcset = srcset;
+    }
     img.src = src;
     return img;
   }
 
-  function fillCover(container, game, alt = '') {
+  function fillCover(container, game, options = {}) {
     const isScene = Boolean(game.titleArt);
     const art = isScene
-      ? createImage('cover__art', game.art, 1536, 510, alt)
-      : createImage('cover__art', game.art, 312, 416, alt);
+      ? createImage('cover__art', game.art, 1152, 382, { ...options, srcset: game.srcset })
+      : createImage('cover__art', game.art, 312, 416, options);
 
     container.classList.toggle('cover--scene', isScene);
     container.replaceChildren(art);
 
     if (isScene) {
       art.style.objectPosition = container.closest('.preview') ? '' : `${game.sceneX} 50%`;
-      container.append(createImage('cover__title', game.titleArt, 1226, 514));
+      container.append(createImage('cover__title', game.titleArt, 720, 302, { lazy: options.lazy }));
     }
   }
 
@@ -140,7 +155,8 @@
     const open = card.querySelector('.card__open');
     const heart = card.querySelector('.heart');
 
-    fillCover(card.querySelector('.cover'), game);
+    // Only the covers on the first screen load right away.
+    fillCover(card.querySelector('.cover'), game, { lazy: POSTERS.indexOf(game) < 0 || POSTERS.indexOf(game) > 5 });
 
     open.dataset.preview = game.id;
     open.setAttribute('aria-label', `Preview ${game.title}${game.badge ? `, ${game.badge}` : ''}`);
@@ -181,11 +197,15 @@
     },
   });
 
-  // Done while the page is idle. Left to the first preview, the decoding lands
-  // in the middle of its opening transition and drops frames.
-  function warmBoard() {
-    if ('requestIdleCallback' in window) requestIdleCallback(slot.warm);
-    else setTimeout(slot.warm, 200);
+  // The first screen loads alone. Once it is done, fetch what comes next: the
+  // other banner and the reel symbols.
+  function loadNext() {
+    const load = () => {
+      ui.track.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+      slot.warm();
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(load);
+    else setTimeout(load, 200);
   }
 
   /* Library --------------------------------------------------------------- */
@@ -503,8 +523,8 @@
     ui.preview.style.setProperty('--focus-y', game.focusY ?? '8%');
     ui.preview.style.setProperty('--scene-x', game.sceneX ?? '50%');
     ui.previewTitle.textContent = game.title;
-    ui.previewBlur.replaceChildren(createImage('', game.art, 312, 416));
-    fillCover(ui.previewCover, game, `${game.title} cover art`);
+    ui.previewBlur.replaceChildren(createImage('', game.art, 312, 416, { lazy: true }));
+    fillCover(ui.previewCover, game, { alt: `${game.title} cover art` });
     ui.previewHeart.setAttribute('aria-label', `Favorite ${game.title}`);
     ui.previewHeart.classList.remove('is-popping');
     syncHeart(ui.previewHeart, game.id);
@@ -606,5 +626,5 @@
   history.replaceState(null, ''); // a reload always starts in the lobby
   enableSwipe();
   render();
-  window.addEventListener('load', warmBoard, { once: true });
+  window.addEventListener('load', loadNext, { once: true });
 })();

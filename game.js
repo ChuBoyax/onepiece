@@ -102,15 +102,21 @@
     // dozens of images from scratch.
     const cellFor = Object.fromEntries([...SYMBOLS, SCATTER].map((symbol) => {
       const cell = document.createElement('div');
-      const img = new Image(400, 400);
+      const img = new Image(220, 220);
       cell.className = symbol === SCATTER ? 'cell cell--scatter' : 'cell';
       img.alt = '';
+      img.loading = 'lazy'; // the lobby comes first, see loadSymbols
       img.decoding = 'sync'; // already decoded, so reels never flash empty cells
       img.src = `${assets}/symbols/${symbol}.webp`;
       cell.append(img);
       return [symbol, cell];
     }));
     const createCell = (symbol) => cellFor[symbol].cloneNode(true);
+
+    // Lazy images outside the page never start on their own.
+    function loadSymbols() {
+      Object.values(cellFor).forEach(({ firstChild: img }) => { img.loading = 'eager'; });
+    }
 
     const reels = IDLE_BOARD[0].map(() => {
       const reel = document.createElement('div');
@@ -309,6 +315,7 @@
           });
         }
         session = sessions.get(id);
+        loadSymbols();
         clearResult();
         draw(session.board);
         renderControls();
@@ -323,8 +330,11 @@
         reels.forEach(({ strip }) => strip.getAnimations().forEach((animation) => animation.cancel()));
       },
 
-      // Decodes the symbols ahead of time, so the first opening stays smooth.
+      // Loads and decodes the symbols ahead of time. Left to the first opening,
+      // that work lands in the middle of its transition and drops frames.
       warm() {
+        loadSymbols();
+        if (!session) draw(IDLE_BOARD); // an opened game already has its board
         ui.board.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
       },
     };
